@@ -28,30 +28,65 @@ def first_match(rules, text, default):
     return default
 
 
+def project_rules(start):
+    """The nearest .testmap/rules.json at or above start: what was learned about this project."""
+    for folder in [start, *start.parents]:
+        found = folder / ".testmap" / "rules.json"
+        if found.is_file():
+            return found
+    return None
+
+
+def merge(base, learned):
+    """Learned rules are matched before the defaults; the default run order is kept."""
+    out = dict(base)
+    out["order"] = [n for n, _ in base["stages"]]
+    out["order"] += [n for n, _ in learned.get("stages", []) if n not in out["order"]]
+    out["order"] = learned.get("order") or out["order"]
+    for key in ("stages", "run_alone"):
+        out[key] = learned.get(key, []) + base.get(key, [])
+    out["split_by"] = learned.get("split_by", base.get("split_by", []))
+    out["cases"] = learned.get("cases", {})
+    return out
+
+
+def split_key(case, rules):
+    """Cases only share a run when they agree on every learned dimension (feature, user type, ...)."""
+    text = text_of(case)
+    return tuple(first_match(dimension, text, "") for dimension in rules.get("split_by", []))
+
+
 def classify(case, rules):
     # The title says what a case is about; fall back to the full text.
     title, body = case.get("title", "").lower(), text_of(case)
     stage = first_match(rules["stages"], title, None) or first_match(rules["stages"], body, "other")
     alone = first_match(rules.get("run_alone", []), title, None)
-    return stage, alone
+    pinned = rules.get("cases", {}).get(case["id"], {})  # a correction for this one case
+    return pinned.get("stage", stage), pinned.get("alone", alone)
 
 
 def build(cases, rules, size):
-    order = [name for name, _ in rules["stages"]] + ["other"]
+    order = list(rules.get("order") or [name for name, _ in rules["stages"]])
     groups, alone = {}, []
     for case in cases:
         stage, reason = classify(case, rules)
+        if stage not in order:
+            order.append(stage)
         if reason:
             alone.append((stage, reason, case))
         else:
-            groups.setdefault(stage, []).append(case)
+            groups.setdefault((stage, split_key(case, rules)), []).append(case)
 
     rank = lambda c: PRIORITY.get(c.get("priority", "medium"), 1)
     scenarios = []
     for stage in order:
-        items = sorted(groups.get(stage, []), key=rank)
-        for start in range(0, len(items), size):
-            scenarios.append((stage, None, items[start:start + size]))
+        for (group_stage, key), members in sorted(groups.items()):
+            if group_stage != stage:
+                continue
+            items = sorted(members, key=rank)
+            label = " / ".join([stage] + [k for k in key if k])
+            for start in range(0, len(items), size):
+                scenarios.append((label, None, items[start:start + size]))
         scenarios += [(s, reason, [c]) for s, reason, c in alone if s == stage]
     return scenarios
 
@@ -78,6 +113,7 @@ def main():
     ap.add_argument("cases")
     ap.add_argument("--rules", default=str(Path(__file__).with_name("rules.json")))
     ap.add_argument("--max", type=int, default=6, help="most cases in one run")
+    ap.add_argument("--project", default=".", help="folder to look in (and above) for .testmap/rules.json")
     ap.add_argument("--out")
     args = ap.parse_args()
     if args.max < 1:
@@ -85,6 +121,10 @@ def main():
 
     cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
     rules = json.loads(Path(args.rules).read_text(encoding="utf-8"))
+    learned = project_rules(Path(args.project).resolve())
+    if learned:
+        rules = merge(rules, json.loads(learned.read_text(encoding="utf-8")))
+        print(f"using learned rules: {learned}", file=sys.stderr)
     start = time.perf_counter()
     scenarios = build(cases, rules, args.max)
     millis = (time.perf_counter() - start) * 1000

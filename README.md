@@ -25,6 +25,7 @@ python testmap.py cases.json --rules rules.json --max 6 --out roadmap.md
 
 - Cases are placed in a stage by keyword rules (`rules.json`), then ordered by priority.
 - Cases matching `run_alone` get their own run.
+- What an agent learns about a project is kept in `.testmap/rules.json` there and applied automatically (see `SKILL.md`).
 - Every case appears exactly once, and the tool stops if that is not true.
 - The grouping is a draft made from keywords. Review it before testing.
 

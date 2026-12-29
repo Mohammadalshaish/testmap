@@ -5,6 +5,8 @@ description: Group many test cases from TestRail or Excel/CSV into a few runs th
 
 # testmap
 
+0. **Work out the selection from the request.** Turn plain words into what the source needs: ticket keys, a JQL, a project and suite, a folder or a file. "The tickets ready for QA" or "this sprint" means looking them up in the issue tracker, if connected. "Everything about login" means using the source's search, or loading more and filtering by title.
+   Before mapping, say what you selected and how many cases it has. Ask only if two readings would give different cases.
 1. **Ask where the test cases live**, unless the user already said. Any tool is fine.
 2. Load them into `cases.json`, in a local folder that is not committed. Keys and tokens go in environment variables that the user sets; never ask for them in chat.
 

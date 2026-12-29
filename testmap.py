@@ -1,0 +1,105 @@
+"""testmap: group test cases into scenarios and print a run road map.
+
+Usage:  python testmap.py cases.json [--rules rules.json] [--max 6] [--out roadmap.md]
+
+cases.json is a list of objects with: id, title, and optionally priority,
+preconditions (list), steps (list), expected (text).
+"""
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+PRIORITY = {"high": 0, "medium": 1, "low": 2}
+
+
+def text_of(case):
+    parts = [case.get("title", ""), case.get("expected", "")]
+    parts += case.get("preconditions", []) + case.get("steps", [])
+    return " ".join(parts).lower()
+
+
+def first_match(rules, text, default):
+    for name, pattern in rules:
+        if re.search(pattern, text):
+            return name
+    return default
+
+
+def classify(case, rules):
+    # The title says what a case is about; fall back to the full text.
+    title, body = case.get("title", "").lower(), text_of(case)
+    stage = first_match(rules["stages"], title, None) or first_match(rules["stages"], body, "other")
+    alone = first_match(rules.get("run_alone", []), title, None)
+    return stage, alone
+
+
+def build(cases, rules, size):
+    order = [name for name, _ in rules["stages"]] + ["other"]
+    groups, alone = {}, []
+    for case in cases:
+        stage, reason = classify(case, rules)
+        if reason:
+            alone.append((stage, reason, case))
+        else:
+            groups.setdefault(stage, []).append(case)
+
+    rank = lambda c: PRIORITY.get(c.get("priority", "medium"), 1)
+    scenarios = []
+    for stage in order:
+        items = sorted(groups.get(stage, []), key=rank)
+        for start in range(0, len(items), size):
+            scenarios.append((stage, None, items[start:start + size]))
+        scenarios += [(s, reason, [c]) for s, reason, c in alone if s == stage]
+    return scenarios
+
+
+def render(scenarios, total, millis):
+    lines = ["# Test road map", "",
+             f"{total} cases -> {len(scenarios)} runs (mapped in {millis:.1f} ms)", "",
+             "| Run | Stage | Cases | Note |", "|---|---|---|---|"]
+    for n, (stage, reason, items) in enumerate(scenarios, 1):
+        ids = ", ".join(c["id"] for c in items)
+        lines.append(f"| {n} | {stage} | {ids} | {'alone: ' + reason if reason else 'shared setup'} |")
+    for n, (stage, _, items) in enumerate(scenarios, 1):
+        lines += ["", f"## Run {n}: {stage}"]
+        setup = list(dict.fromkeys(p for c in items for p in c.get("preconditions", [])))
+        if setup:
+            lines += ["", "Setup:"] + [f"- {p}" for p in setup]
+        lines += ["", "Check (record one result per case):"]
+        lines += [f"- [ ] {c['id']}: {c['title']}" for c in items]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cases")
+    ap.add_argument("--rules", default=str(Path(__file__).with_name("rules.json")))
+    ap.add_argument("--max", type=int, default=6, help="most cases in one run")
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    if args.max < 1:
+        ap.error("--max must be at least 1")
+
+    cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
+    rules = json.loads(Path(args.rules).read_text(encoding="utf-8"))
+    start = time.perf_counter()
+    scenarios = build(cases, rules, args.max)
+    millis = (time.perf_counter() - start) * 1000
+
+    covered = [c["id"] for _, _, items in scenarios for c in items]
+    if sorted(covered) != sorted(c["id"] for c in cases):
+        sys.exit("error: some cases were lost or duplicated")
+
+    report = render(scenarios, len(cases), millis)
+    if args.out:
+        Path(args.out).write_text(report, encoding="utf-8")
+        print(report.split("## Run")[0].rstrip())
+    else:
+        print(report)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+{
+  "stages": [
+    ["settings", "settings|option|seeder|configur"],
+    ["login-page", "typing|login page|login button|email|forgot|unknown|changing"],
+    ["sign-in", "sign in|log in|logs? in|login"],
+    ["setup", "set ?up|enabl|method|window"],
+    ["after-login", "dashboard|session|disabl|preferences"]
+  ],
+  "run_alone": [
+    ["changes shared settings", "seeder|turning|disables|with no .* provider"],
+    ["security check", "bypass|another route|does not reveal|skipped"]
+  ]
+}

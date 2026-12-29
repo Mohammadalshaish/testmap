@@ -1,0 +1,9 @@
+[
+ {"id":"S-1","title":"Admin setting to require a PIN is saved","priority":"high","preconditions":["Logged in as admin"],"steps":["Tick the option","Save"],"expected":"Stays ticked"},
+ {"id":"S-2","title":"The setting is off by default","preconditions":["Logged in as admin"],"steps":["Open settings"],"expected":"Off"},
+ {"id":"S-3","title":"Login page hides the password field for PIN users","priority":"high","preconditions":["A PIN user","Logged out"],"steps":["Type the email"],"expected":"PIN field shown"},
+ {"id":"S-4","title":"Changing the email switches the login page back","preconditions":["Logged out"],"steps":["Replace the email"],"expected":"Password field shown"},
+ {"id":"S-5","title":"A PIN user can sign in","priority":"high","preconditions":["A PIN user"],"steps":["Enter PIN"],"expected":"Dashboard"},
+ {"id":"S-6","title":"The PIN check cannot be bypassed","priority":"high","preconditions":["A PIN user"],"steps":["Open a page directly"],"expected":"Refused"},
+ {"id":"S-7","title":"Turning the setting off restores password login","preconditions":["Setting on"],"steps":["Turn it off"],"expected":"Password works"}
+]

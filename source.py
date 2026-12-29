@@ -3,11 +3,13 @@
   python source.py repo FOLDER                      .feature and .md files in a repository
   python source.py qase PROJECT_CODE                needs TESTMAP_QASE_TOKEN
   python source.py xray "project = ABC" [more JQL]  needs TESTMAP_XRAY_ID and TESTMAP_XRAY_SECRET
-  python source.py api config.json                  any other tool with a JSON API
+  python source.py api config.json                  any tool with a simple JSON API
+  python source.py custom my_tool.py [args]         your own tool, see my_tool_template.py
 
 Add --out cases.json. TestRail has source_testrail.py; Excel/CSV files use load.py.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -217,22 +219,35 @@ def api(config_path):
     return out
 
 
+# ---- your own tool ---------------------------------------------------------
+
+def custom(path, args):
+    """Run load(args) from a Python file that the user wrote. It runs with their rights."""
+    spec = importlib.util.spec_from_file_location("testmap_custom", path)
+    if spec is None or not Path(path).is_file():
+        sys.exit(f"error: not a Python file: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [case(c.get("id"), c.get("title"), c.get("priority"), c.get("preconditions"), c.get("steps"), c.get("expected"))
+            for c in module.load(args)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("kind", choices=["repo", "qase", "xray", "api"])
+    ap.add_argument("kind", choices=["repo", "qase", "xray", "api", "custom"])
     ap.add_argument("target", nargs="+")
     ap.add_argument("--priority-map", help="qase only, for example 1=high,2=medium,3=low (check your project)")
     ap.add_argument("--out", default="cases.json")
     args = ap.parse_args()
     first = args.target[0]
     cases = {"repo": lambda: repo(first), "qase": lambda: qase(first, args.priority_map),
-             "xray": lambda: xray(args.target), "api": lambda: api(first)}[args.kind]()
+             "xray": lambda: xray(args.target), "api": lambda: api(first), "custom": lambda: custom(first, args.target[1:])}[args.kind]()
     if not cases:
         sys.exit("error: no test cases found")
     ids = [c["id"] for c in cases]
     repeated = sorted({i for i in ids if ids.count(i) > 1})
-    if repeated or "None" in ids:
-        sys.exit(f"error: missing or repeated case ids: {', '.join(repeated[:10])}")
+    if repeated or "None" in ids or not all(c["title"] for c in cases):
+        sys.exit(f"error: every case needs a title and a unique id. Repeated or missing: {', '.join(repeated[:10])}")
     Path(args.out).write_text(json.dumps(cases, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{len(cases)} cases -> {args.out}; {sum(not c['steps'] for c in cases)} without steps")
 

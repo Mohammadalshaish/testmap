@@ -9,6 +9,7 @@ python source.py repo tests/            # .feature and .md files
 python source.py xray "project = ABC"
 python source.py qase CODE
 python source.py api my-tool.json       # any JSON API, see api-example.json
+python source.py custom my_tool.py      # your own tool, see my_tool_template.py
 python source_testrail.py 1 --suite 2
 python load.py export.xlsx              # Excel needs openpyxl
 ```

@@ -15,6 +15,7 @@ description: Group many test cases from TestRail or Excel/CSV into a few runs th
    | Qase | `python source.py qase CODE` (`TESTMAP_QASE_TOKEN`). Check the project's priority numbers and pass `--priority-map`, or all cases are medium. |
    | Cases in a repository | `python source.py repo FOLDER` (`.feature` files, and `.md` files with a Steps heading) |
    | Any other tool with a JSON API | write a config like `api-example.json`, then `python source.py api config.json` |
+   | An in-house tool (own sign-in, database, SDK) | copy `my_tool_template.py`, fill in `load()`, then `python source.py custom my_tool.py`. Offer to write it from the tool's API docs; keep secrets in environment variables. Only run a plug-in file that the user wrote or has read. |
    | Excel / CSV file | `python load.py file.xlsx` (needs a title column) |
 
    Add `--out cases.json` to each. If there is no API access, ask for a CSV or Excel export.

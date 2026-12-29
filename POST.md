@@ -4,7 +4,7 @@ Every tester knows this day. You open a ticket, find twenty-something test cases
 
 The cases are usually fine. The **order** is the problem.
 
-`testmap` is a small tool, packaged as an agent skill, that reads your test cases, groups the ones that can share a setup, keeps the risky ones apart, and hands you a road map: what to run first, what to set up, and which cases each run covers.
+`testmap` is a small tool, packaged as an agent skill, that reads your test cases, groups the ones that can share a setup, runs the ones that look risky alone, and hands you a road map: what to run first, what to set up, and which cases each run covers.
 
 It is a few hundred lines of Python with no required dependencies.
 
@@ -30,7 +30,7 @@ python testmap.py sample-cases.json
 | 5   | other      | S-6      | alone: security check           |
 ```
 
-Under the table, each run lists its setup once, then a checkbox for every case.
+Under the table, each run lists its setup once, then a checkbox for every case. You record the results; the tool does not.
 
 One rule matters more than the grouping: **you still record one result for every case.** Combining setup is fine. Combining verdicts is how bugs hide.
 
@@ -82,7 +82,7 @@ Before doing any testing or verification, use the testmap skill.
 
 ## It gets to know your project
 
-Keyword grouping is a blunt instrument. On our first real run of 25 cases it produced 13 runs, and one of them put two different features, with users who needed opposite settings, into the same run. On paper that looked efficient. In practice it could not be executed.
+Keyword grouping is a blunt instrument. In our benchmark of 425 invented cases, the default rules made 93 runs, and 68 of them mixed cases that need different setups. On paper that looks efficient. In practice it saves nothing.
 
 So the tool keeps what is learned about each project in a `.testmap` folder:
 
@@ -91,7 +91,7 @@ So the tool keeps what is learned about each project in a `.testmap` folder:
 
 The skill asks the agent to read your notes, docs and any search tool it has before mapping, and to write back what turned out to be wrong after testing. The script applies the rules automatically.
 
-With two learned rules, the same 25 cases became **19 runs**. A bigger number, and a far better plan. A grouping you cannot execute saves nothing.
+With two project rules (keep user types apart, keep features apart), the same cases became **125 runs**, and none of them mixed setups. More runs, and a far better plan.
 
 This is not model training. It is two files you can open, read, argue with and delete.
 
@@ -99,7 +99,17 @@ This is not model training. It is two files you can open, read, argue with and d
 
 ## What we measured, and what we did not
 
-Mapping is instant: 25 real cases in about 2 ms, and 5,000 generated cases in about 23 ms. That is only the grouping. Fetching from your tool takes as long as your tool takes.
+We counted **setup changes**: one each time a case needs different preconditions from the case tested just before it, with the first case counting as one. On 425 invented cases in random order:
+
+| Order | Setup changes |
+|---|---|
+| As listed (random) | 402 |
+| Default rules only | 408 |
+| Default rules plus two project rules (user type, feature) | 85 |
+
+Run it yourself: `python benchmark/run.py`. Building the plan took about 0.01 seconds. Fetching from your tool takes as long as your tool takes.
+
+Read those numbers with care. The default rules alone did not help. We wrote the two project rules by hand for this data. And with only 20 different setups in it, a list already sorted by setup would need just 20 changes; testmap needs more because it also orders by stage and runs risky cases alone.
 
 We have **not** measured how much testing time it saves, so we will not give you a percentage. The saving comes from doing shared setup once. Expect more from it when setup is slow (creating users, funding accounts, changing configuration) and little when every case needs its own world.
 
@@ -110,8 +120,8 @@ If you measure it, we would love to hear the number, especially if it is disappo
 ## Honest limits
 
 - It does not run tests or decide pass and fail. You or your agent do.
-- It matches words, not meaning. Read the road map before you trust it.
-- The TestRail, Xray and Qase readers follow the public documentation and have only been run against local stand-ins. Expect to fix something on first real use.
+- It matches words, not meaning. Risky cases, such as security checks, are found by keywords in the title and can be missed, so review the road map before you trust it.
+- The TestRail, Xray and Qase readers follow the public documentation and are tested against local stand-ins, not real accounts. Expect to fix something on first real use.
 - Qase priorities are numbers, so pass `--priority-map`, or every case counts as medium.
 - One Xray search can match at most 100 tests.
 - The default rules are written for web applications in English. Change `rules.json` to fit yours.

@@ -8,6 +8,12 @@
   ],
   "run_alone": [
     ["changes shared settings", "seeder|turning|disables|with no .* provider"],
-    ["security check", "bypass|another route|does not reveal|skipped"]
+    ["security check", "\\bbypass|\\banother route\\b|\\bdoes not reveal\\b|\\bskipped\\b"],
+    ["security check", "\\bsecurity\\b|\\bvulnerab|\\bexploit|\\bmalicious\\b|\\btamper|\\bspoof"],
+    ["security check", "\\binject(s|ed|ion|ions)?\\b|\\bsqli\\b|\\bxss\\b|\\b[cx]srf\\b|\\bssrf\\b|\\bxxe\\b|\\bidor\\b|\\bcross-site\\b|\\bclickjack|\\btraversal\\b|\\bopen redirect\\b|<script"],
+    ["security check", "\\bpermissions?\\b|\\bprivileges?\\b|\\bunauthori[sz]ed\\b|\\bnot authori[sz]ed\\b|\\bunauthenticated\\b|\\bforbidden\\b|\\baccess (is )?denied\\b|\\bchanging the (id|url)\\b|\\b(returns?|gets?|status) 40[13]\\b"],
+    ["security check", "\\b(another|other|different) (user|customer|account|member|tenant|company)(s?['’]s?)|\\bsomeone else['’]s\\b|\\bcross-(tenant|account|user)\\b"],
+    ["security check", "\\b(token|session|jwt)s?\\b.*\\b(expir(e|es|ed|y|ation)|revoked|invalidated|reused|replayed|stolen)\\b|\\b(expired|reused|replayed|stolen|revoked) (\\w+ )?(token|session)\\b|\\bjwt\\b|\\bhttponly\\b"],
+    ["security check", "\\bbrute[- ]?force|\\blogin attempts\\b|\\block(s|ed)?( out)? after\\b|\\bencrypt(s|ed|ion)?\\b|\\bpasswords?\\b.*\\b(hashed|plain ?text)\\b"]
   ]
 }

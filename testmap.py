@@ -91,6 +91,24 @@ def build(cases, rules, size):
     return scenarios
 
 
+def check_ids(cases):
+    """Stop when two input cases share an id: their results could not be told apart."""
+    seen, repeated = set(), []
+    for case in cases:
+        if case["id"] in seen and case["id"] not in repeated:
+            repeated.append(case["id"])
+        seen.add(case["id"])
+    if repeated:
+        sys.exit(f"error: duplicate case id: {', '.join(map(str, repeated))}")
+
+
+def check_complete(cases, scenarios):
+    """Stop unless every input case is in the plan exactly once."""
+    covered = [c["id"] for _, _, items in scenarios for c in items]
+    if sorted(covered) != sorted(c["id"] for c in cases):
+        sys.exit("error: some cases were lost or duplicated")
+
+
 def render(scenarios, total, millis):
     lines = ["# Test road map", "",
              f"{total} cases -> {len(scenarios)} runs (mapped in {millis:.1f} ms)", "",
@@ -120,6 +138,7 @@ def main():
         ap.error("--max must be at least 1")
 
     cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
+    check_ids(cases)
     rules = json.loads(Path(args.rules).read_text(encoding="utf-8"))
     learned = project_rules(Path(args.project).resolve())
     if learned:
@@ -129,10 +148,7 @@ def main():
     scenarios = build(cases, rules, args.max)
     millis = (time.perf_counter() - start) * 1000
 
-    covered = [c["id"] for _, _, items in scenarios for c in items]
-    if sorted(covered) != sorted(c["id"] for c in cases):
-        sys.exit("error: some cases were lost or duplicated")
-
+    check_complete(cases, scenarios)
     report = render(scenarios, len(cases), millis)
     if args.out:
         Path(args.out).write_text(report, encoding="utf-8")

@@ -40,11 +40,12 @@ Project knowledge lives in `.testmap/` at the project root: `rules.json` (applie
    | An in-house tool (own sign-in, database, SDK) | copy `my_tool_template.py`, fill in `load()`, then `python source.py custom my_tool.py`. Offer to write it from the tool's API docs; keep secrets in environment variables. Only run a plug-in file that the user wrote or has read. |
    | Excel / CSV file | `python load.py file.xlsx` (needs a title column) |
 
-   Add `--out cases.json` to each. If there is no API access, ask for a CSV or Excel export.
-3. Check the printed count against the source, and report cases without steps.
-4. Run `python testmap.py cases.json --out roadmap.md`.
-5. Read the road map. Adjust `rules.json` if cases landed in the wrong stage.
-6. Execute run by run. Record one result and its evidence for **each case**, not one per run.
+   The TestRail, Xray and Qase readers are tested against local stand-ins, not real accounts, so check what they load.
 
-Cases that change shared settings or test security run alone, so one failure does not block others.
-Keyword rules are a first draft: check the grouping before you rely on it.
+   Add `--out cases.json` to each. If there is no API access, ask for a CSV or Excel export.
+3. Check the printed count against the source, and report cases without steps. Ids must be unique: `testmap.py` stops and names a duplicate.
+4. Run `python testmap.py cases.json --out roadmap.md`.
+5. Read the road map. Adjust `rules.json` if cases landed in the wrong stage. Look for risky cases that are not marked `alone` and add them under `cases` in `.testmap/rules.json`; use `"alone": ""` for a case marked by mistake.
+6. Execute run by run. Each case has its own checkbox: record one result and its evidence for **each case**, not one per run. The tester (you or the user) records it; the tool does not record results.
+
+Cases that change shared settings or test security run alone, so one failure does not block others. They are found by keywords in the title and can be missed, so review the plan before you rely on it.

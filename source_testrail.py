@@ -13,10 +13,12 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 from load import lines
+from source import OPENER  # does not follow redirects, so the key never reaches another address
 
 
 def fetcher():
@@ -24,7 +26,8 @@ def fetcher():
         base, user, key = (os.environ[n] for n in ("TESTRAIL_URL", "TESTRAIL_USER", "TESTRAIL_API_KEY"))
     except KeyError as missing:
         sys.exit(f"error: environment variable {missing} is not set")
-    if not base.startswith("https://") and not base.startswith("http://127.0.0.1"):
+    parts = urllib.parse.urlparse(base)
+    if parts.scheme != "https" and parts.hostname != "127.0.0.1":
         sys.exit("error: TESTRAIL_URL must start with https://")
     auth = "Basic " + base64.b64encode(f"{user}:{key}".encode()).decode()
 
@@ -32,7 +35,7 @@ def fetcher():
         url = f"{base.rstrip('/')}/index.php?/api/v2/{path}"
         req = urllib.request.Request(url, headers={"Authorization": auth, "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with OPENER.open(req, timeout=30) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             sys.exit(f"error: TestRail answered {e.code} for {path}")

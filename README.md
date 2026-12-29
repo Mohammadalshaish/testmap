@@ -8,6 +8,12 @@ Load a TestRail export, Excel file or CSV (Excel needs `openpyxl`):
 python load.py export.xlsx --out cases.json
 ```
 
+Or read straight from TestRail (set `TESTRAIL_URL`, `TESTRAIL_USER`, `TESTRAIL_API_KEY`):
+
+```
+python source_testrail.py PROJECT_ID --suite SUITE_ID --out cases.json
+```
+
 Then map it:
 
 ```

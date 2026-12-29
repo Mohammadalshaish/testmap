@@ -1,9 +1,14 @@
 ---
 name: testmap
-description: Group many test cases from TestRail or Excel/CSV into a few runs that share setup, and print a run road map. Use when asked to plan, speed up or combine test execution.
+description: Group many test cases from TestRail or Excel/CSV into a few runs that share setup, and print a run road map. Use when asked to test a ticket (for example "test ticket 3333"), or to plan, speed up or combine test execution.
 ---
 
 # testmap
+
+**When asked to test a ticket:** load that ticket's cases, map them, show the road map, then carry on testing in that order.
+- A bare number like 3333: take the project prefix from the current project or conversation. If there is none, ask.
+- The ticket has no cases: say so. This skill groups cases; it does not write them. Offer to write them first.
+- No access to the test tool or tracker: say what is missing and how to connect it. Never invent cases.
 
 0. **Work out the selection from the request.** Turn plain words into what the source needs: ticket keys, a JQL, a project and suite, a folder or a file. "The tickets ready for QA" or "this sprint" means looking them up in the issue tracker, if connected. "Everything about login" means using the source's search, or loading more and filtering by title.
    Before mapping, say what you selected and how many cases it has. Ask only if two readings would give different cases.

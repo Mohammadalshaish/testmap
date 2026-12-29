@@ -1,14 +1,15 @@
 ---
 name: testmap
-description: Group test cases from any source (TestRail, Xray, Qase, repo files, Excel/CSV or an in-house tool) into a few runs that share setup, and print a run road map. Use when asked to test a ticket (for example "test ticket 3333"), or to plan, speed up or combine test execution.
+description: Use FIRST, before doing any testing, whenever the user wants something tested, verified, checked, retested or signed off, in any wording or language - a ticket, bug, story, feature, change, release, sprint, page, API or any other task. Finds the test cases for it from wherever they live, groups them into runs that share setup and gives the order to test in. Also for planning or speeding up testing.
 ---
 
 # testmap
 
-**When asked to test a ticket:** load that ticket's cases, map them, show the road map, then carry on testing in that order.
-- A bare number like 3333: take the project prefix from the current project or conversation. If there is none, ask.
-- The ticket has no cases: say so. This skill groups cases; it does not write them. Offer to write them first.
-- No access to the test tool or tracker: say what is missing and how to connect it. Never invent cases.
+**Any testing request starts here**, however it is worded. Work out what is to be tested, find its cases, show the road map, then carry on testing in that order.
+- The target can be anything: a ticket, a bug, a feature, a release, a vague "check the last change". Use the conversation and the project to identify it; ask only if you cannot.
+- No cases exist for it: say so and offer to write them. This skill groups cases; it does not write them.
+- One or two cases: skip the road map and just test.
+- No access to the test tool or tracker: say what is missing. Never invent cases or results.
 
 0. **Work out the selection from the request.** Turn plain words into what the source needs: ticket keys, a JQL, a project and suite, a folder or a file. "The tickets ready for QA" or "this sprint" means looking them up in the issue tracker, if connected. "Everything about login" means using the source's search, or loading more and filtering by title.
    Before mapping, say what you selected and how many cases it has. Ask only if two readings would give different cases.

@@ -29,3 +29,11 @@ python testmap.py cases.json --rules rules.json --max 6 --out roadmap.md
 - The grouping is a draft made from keywords. Review it before testing.
 
 `SKILL.md` lets an agent use it as a skill. The sample cases are invented.
+
+## Automatic use
+
+An agent picks the skill from its description, which is usually enough but not guaranteed. To make it a standing rule, add this line to your agent's instructions file (for Claude Code, `CLAUDE.md`):
+
+```
+Before doing any testing or verification, use the testmap skill.
+```

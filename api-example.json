@@ -1,0 +1,7 @@
+{
+  "url": "https://tool.example.com/api/cases",
+  "headers": { "Authorization": "Bearer ${TESTMAP_TOKEN}" },
+  "items": "data",
+  "next": "links.next",
+  "fields": { "id": "id", "title": "title", "priority": "priority", "preconditions": "preconditions", "steps": "steps", "expected": "expected" }
+}

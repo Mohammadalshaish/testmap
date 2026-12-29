@@ -2,17 +2,18 @@
 
 Groups test cases into a few runs that share setup, and prints a road map. One Python file, no dependencies.
 
-Load a TestRail export, Excel file or CSV (Excel needs `openpyxl`):
+Load cases from where they live, then map them. See the table in `SKILL.md`.
 
 ```
-python load.py export.xlsx --out cases.json
+python source.py repo tests/            # .feature and .md files
+python source.py xray "project = ABC"
+python source.py qase CODE
+python source.py api my-tool.json       # any JSON API, see api-example.json
+python source_testrail.py 1 --suite 2
+python load.py export.xlsx              # Excel needs openpyxl
 ```
 
-Or read straight from TestRail (set `TESTRAIL_URL`, `TESTRAIL_USER`, `TESTRAIL_API_KEY`):
-
-```
-python source_testrail.py PROJECT_ID --suite SUITE_ID --out cases.json
-```
+The API readers follow each tool's documentation and are tested against local stand-ins, not real accounts.
 
 Then map it:
 

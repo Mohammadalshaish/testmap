@@ -5,10 +5,19 @@ description: Group many test cases from TestRail or Excel/CSV into a few runs th
 
 # testmap
 
-1. **Ask where the test cases come from**, unless the user already said: TestRail or an Excel/CSV file.
-2. Load them into `cases.json`, in a local folder that is not committed:
-   - **TestRail:** read it directly. Ask for the project id (and suite id), then `python source_testrail.py PROJECT --suite SUITE --out cases.json`. It needs `TESTRAIL_URL`, `TESTRAIL_USER` and `TESTRAIL_API_KEY` set as environment variables; ask the user to set them, never to paste the key in chat. If there is no API access, use a CSV export with `load.py`.
-   - **Excel / CSV:** ask for the file path (and sheet name if not the first), then `python load.py file.xlsx --out cases.json`. It needs a title column.
+1. **Ask where the test cases live**, unless the user already said. Any tool is fine.
+2. Load them into `cases.json`, in a local folder that is not committed. Keys and tokens go in environment variables that the user sets; never ask for them in chat.
+
+   | Source | Command |
+   |---|---|
+   | TestRail | `python source_testrail.py PROJECT --suite SUITE` (`TESTRAIL_URL`, `TESTRAIL_USER`, `TESTRAIL_API_KEY`) |
+   | Xray Cloud | `python source.py xray "JQL"` (`TESTMAP_XRAY_ID`, `TESTMAP_XRAY_SECRET`). One JQL can match at most 100 tests; pass several. |
+   | Qase | `python source.py qase CODE` (`TESTMAP_QASE_TOKEN`). Check the project's priority numbers and pass `--priority-map`, or all cases are medium. |
+   | Cases in a repository | `python source.py repo FOLDER` (`.feature` files, and `.md` files with a Steps heading) |
+   | Any other tool with a JSON API | write a config like `api-example.json`, then `python source.py api config.json` |
+   | Excel / CSV file | `python load.py file.xlsx` (needs a title column) |
+
+   Add `--out cases.json` to each. If there is no API access, ask for a CSV or Excel export.
 3. Check the printed count against the source, and report cases without steps.
 4. Run `python testmap.py cases.json --out roadmap.md`.
 5. Read the road map. Adjust `rules.json` if cases landed in the wrong stage.

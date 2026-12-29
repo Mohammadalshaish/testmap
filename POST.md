@@ -121,7 +121,7 @@ If you measure it, we would love to hear the number, especially if it is disappo
 ## Try it
 
 ```
-git clone https://github.com/<your-account>/testmap
+git clone https://github.com/Mohammadalshaish/testmap
 cd testmap
 python testmap.py sample-cases.json
 ```

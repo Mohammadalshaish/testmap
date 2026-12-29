@@ -1,6 +1,6 @@
 ---
 name: testmap
-description: Group many test cases from TestRail or Excel/CSV into a few runs that share setup, and print a run road map. Use when asked to test a ticket (for example "test ticket 3333"), or to plan, speed up or combine test execution.
+description: Group test cases from any source (TestRail, Xray, Qase, repo files, Excel/CSV or an in-house tool) into a few runs that share setup, and print a run road map. Use when asked to test a ticket (for example "test ticket 3333"), or to plan, speed up or combine test execution.
 ---
 
 # testmap

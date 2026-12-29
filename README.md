@@ -2,6 +2,14 @@
 
 Groups test cases into a few runs that share setup, and prints a road map. One Python file, no dependencies.
 
+Load a TestRail export, Excel file or CSV (Excel needs `openpyxl`):
+
+```
+python load.py export.xlsx --out cases.json
+```
+
+Then map it:
+
 ```
 python testmap.py sample-cases.json
 python testmap.py cases.json --rules rules.json --max 6 --out roadmap.md
